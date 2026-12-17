@@ -1,11 +1,10 @@
-
 name: Build EasyTransLator APK
 
 on:
   workflow_dispatch:
   push:
     paths:
-      - 'EasyTransLator-Android-Project.zip'
+      - '**.zip'
       - '.github/workflows/build.yml'
 
 jobs:
@@ -16,11 +15,13 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Extract project
+      - name: Find and extract ZIP
         run: |
-          unzip EasyTransLator-Android-Project.zip
-          cd EasyTransLator
-          echo "PROJECT_DIR=$PWD" >> $GITHUB_ENV
+          ZIP_FILE=$(find . -maxdepth 1 -type f -iname '*.zip' | head -n 1)
+          echo "ZIP found: $ZIP_FILE"
+          unzip "$ZIP_FILE" -d extracted
+          PROJECT_DIR=$(find extracted -name settings.gradle.kts -printf '%h\n' | head -n 1)
+          echo "PROJECT_DIR=$PROJECT_DIR" >> $GITHUB_ENV
 
       - name: Set up Java
         uses: actions/setup-java@v4
@@ -40,4 +41,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: EasyTransLator-debug-apk
-          path: EasyTransLator/app/build/outputs/apk/debug/app-debug.apk
+          path: extracted/**/app/build/outputs/apk/debug/app-debug.apk
